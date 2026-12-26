@@ -11,8 +11,12 @@ from data import CHART, EVENTS, SHOWS
 # -------- Level 1 --------
 # Every open seat, as a list of (row, seat).
 def open_seats(chart):
-    return None
-
+    openSeats = []
+    for row in range(len(chart)):
+        for seat in range(len(chart[row])):
+            if chart[row][seat] == "O":
+                openSeats.append((row + 1, seat + 1))
+    return openSeats
 
 # -------- Level 2 --------
 # Every way to seat `size` people side by side in one row.
