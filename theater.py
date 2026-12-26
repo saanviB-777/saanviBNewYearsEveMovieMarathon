@@ -22,8 +22,16 @@ def open_seats(chart):
 # Every way to seat `size` people side by side in one row.
 # Each way is a list of (row, seat).
 def all_spots(chart, size):
-    return None
-
+    spots = []
+    for row in range(len(chart)):
+      for seat in range(len(chart[row])-size+1):
+        available = []
+        if chart[row][seat:seat+size]=="O" * size:
+            for i in range(size):
+                available.append((row + 1, seat + i + 1))
+            spots.append(available)
+            print(len(spots))
+    return spots
 
 # -------- Level 3 --------
 # The (row, seat) of the leftmost seat of the best spot, or None.
