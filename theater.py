@@ -122,9 +122,62 @@ def run_night(chart, events):
 # -------- Level 5 --------
 # One spot per show for a group that stays all night, with the fewest moves.
 def marathon_plan(shows, size):
-    
+    choices = []
+    for show in shows:
+        time, chart = show
+        spots = all_spots(chart, size)
+        valid = []
+        for spot in spots:
+            row, leftSeat = spot[0]
+            rowText = chart[row-1]
 
+            leftValid = leftSeat == 1 or rowText[leftSeat-2] == "O"
+            rightValid = leftSeat + size -1 == len(rowText) or rowText[leftSeat + size -1] == "O"
+
+            if rightValid and leftValid:
+                valid.append(spot[0])
+        if not valid:
+            return None
+        choices.append(valid)
+
+    plans = {}
+    for spot in choices[0]:
+        moves = 0
+        row, leftSeat = spot
+        chart = shows[0][1]
+        middleRow = (len(chart)+1)/2
+        middleSeat = (len(chart[row-1])+1)/2
+        groupMiddle = (leftSeat + leftSeat + size -1)/2
+        distance = abs(row-middleRow) + abs(groupMiddle-middleSeat)
+        plans[spot] = [0,distance, [spot]]
+    for showIndex in range(1, len(shows)):
+        nextPlans = {}
+        for spot in choices[showIndex]:
+            best = None
+            row, leftSeat = spot
+            chart = shows[showIndex][1]
+            middleRow = (len(chart)+1)/2
+            middleSeat = (len(chart[row-1])+1)/2
+            groupMiddle = (leftSeat +leftSeat + size -1)/2
+            distance = abs(row-middleRow) + abs(groupMiddle-middleSeat)
+            candidate = []
+            for prevSpot, prevPlan in plans.items():
+                moves = prevPlan[0]
+                if prevSpot != spot:
+                    moves += 1
+                totalDistance = prevPlan[1] + distance
+                candidate= [moves, totalDistance, prevPlan[2]+ [spot]]
+                if best is None or candidate[0] < best[0] or (candidate[0] == best[0] and candidate[1] < best[1]):
+                    best = candidate
+            nextPlans[spot] = best
+        plans = nextPlans
+    best = None   
+    for plan in plans.values():
+        if best is None or plan[0] < best[0] or (plan[0] == best[0] and plan[1] < best[1]):
+            best = plan
+    return best[2]
 
 if __name__ == "__main__":
     # Try your functions here.
+    
     print(open_seats(CHART))
