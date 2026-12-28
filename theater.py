@@ -30,15 +30,34 @@ def all_spots(chart, size):
             for i in range(size):
                 available.append((row + 1, seat + i + 1))
             spots.append(available)
-            print(len(spots))
+    #print(spots)
     return spots
 
 # -------- Level 3 --------
 # The (row, seat) of the leftmost seat of the best spot, or None.
 # The README has the space rule, the distance rule and the tie rules.
 def best_spot(chart, size):
-    return None
-
+    middleRow= (len(chart) +1)/2
+    spots = all_spots(chart, size)
+    bestSpot = None
+    bestDistance = None
+    for spot in spots:
+        row,seat = spot[0]
+        seats = chart[row-1]
+        #space condition: check if the seat to the left and right of the group is open or if the group is at the edge of the row
+        leftOpen = seat==1 or seats[seat-2]=="O"
+        rightOpen = seat+size-1==len(seats) or seats[seat+size-1]=="O"
+        if leftOpen and rightOpen:
+            #distance condition: calculate the distance from the middle of the row and the middle of the group
+            middleSeat = (len(seats)+1)/2
+            groupMiddle = (seat+seat+size-1)/2
+            distance =abs(row-middleRow)+abs(groupMiddle-middleSeat)
+            #tie condition: if the distance is the same, choose the one with the lowest row number, and if that is the same, choose the one with the lowest seat number
+            tieKey = (-distance, row, -seat)
+            if bestSpot is None or tieKey>bestDistance:
+                bestDistance = tieKey
+                bestSpot = (row, seat)
+    return bestSpot
 
 # -------- Level 4 --------
 # Run a night of bookings and cancellations.
