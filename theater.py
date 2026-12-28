@@ -77,7 +77,7 @@ def run_night(chart, events):
                 row, leftSeat = spot
                 rowIndex = row - 1
                 oldRow = finalChart[rowIndex]
-                newRow = oldRow[:leftSeat - 1] + 'X' * size + oldRow[leftSeat - 1 + size:]
+                newRow = oldRow[:leftSeat - 1] + "X" * size + oldRow[leftSeat - 1 + size:]
                 finalChart[rowIndex] = newRow
                 sizes[name] = size
                 seated[name] = spot
@@ -87,8 +87,10 @@ def run_night(chart, events):
             if name in seated:
                 row, leftSeat = seated[name]
                 size = sizes[name]
-                for seat in range(leftSeat, leftSeat+ size):
-                    finalChart[row-1][seat-1] = 'O'
+                rowIndex = row - 1
+                start = leftSeat - 1
+                oldRow = finalChart[rowIndex]
+                finalChart[rowIndex] = oldRow[:start] + "O" * size + oldRow[start + size:]
                 del seated[name]
                 del sizes[name]
             elif name in waitlist:
@@ -100,14 +102,16 @@ def run_night(chart, events):
                 spot = best_spot(finalChart, size)
                 if spot is not None:
                     row, leftSeat = spot
-                    for seat in range(leftSeat, leftSeat + size):
-                        finalChart[row - 1][seat - 1] = 'X'
-                    seated[waitingName] = spot    
+                    rowIndex = row - 1 
+                    start = leftSeat - 1
+                    oldRow = finalChart[rowIndex]
+                    finalChart[rowIndex] = oldRow[:start] + "X" * size +  oldRow[start + size:]
+                    seated[waitingName] = spot
                 else:
                     remaining.append(waitingName)
             waitlist = remaining
     
-    return ["".join(row) for row in finalChart], seated, waitlist
+    return finalChart, seated, waitlist
 
 
 
@@ -118,7 +122,7 @@ def run_night(chart, events):
 # -------- Level 5 --------
 # One spot per show for a group that stays all night, with the fewest moves.
 def marathon_plan(shows, size):
-    return None
+    
 
 
 if __name__ == "__main__":
