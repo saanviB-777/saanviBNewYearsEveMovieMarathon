@@ -63,7 +63,56 @@ def best_spot(chart, size):
 # Run a night of bookings and cancellations.
 # Returns (final_chart, seated, waitlist).
 def run_night(chart, events):
-    return None
+    finalChart = chart.copy()
+    seated = {}
+    waitlist = []
+    sizes= {}
+    for event in events:
+        action, name = event[0], event[1]
+        if action == "book":
+            size = event[2]
+            sizes[name] = size
+            spot = best_spot(finalChart, size)
+            if spot is not None:
+                row, leftSeat = spot
+                rowIndex = row - 1
+                oldRow = finalChart[rowIndex]
+                newRow = oldRow[:leftSeat - 1] + 'X' * size + oldRow[leftSeat - 1 + size:]
+                finalChart[rowIndex] = newRow
+                sizes[name] = size
+                seated[name] = spot
+            else:
+                waitlist.append(name)
+        elif action == "cancel":
+            if name in seated:
+                row, leftSeat = seated[name]
+                size = sizes[name]
+                for seat in range(leftSeat, leftSeat+ size):
+                    finalChart[row-1][seat-1] = 'O'
+                del seated[name]
+                del sizes[name]
+            elif name in waitlist:
+                waitlist.remove(name)
+                del sizes[name]
+            remaining = []
+            for waitingName in waitlist:
+                size = sizes[waitingName]
+                spot = best_spot(finalChart, size)
+                if spot is not None:
+                    row, leftSeat = spot
+                    for seat in range(leftSeat, leftSeat + size):
+                        finalChart[row - 1][seat - 1] = 'X'
+                    seated[waitingName] = spot    
+                else:
+                    remaining.append(waitingName)
+            waitlist = remaining
+    
+    return ["".join(row) for row in finalChart], seated, waitlist
+
+
+
+
+
 
 
 # -------- Level 5 --------
