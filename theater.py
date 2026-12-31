@@ -6,8 +6,6 @@
 #
 
 from data import CHART, EVENTS, SHOWS
-
-
 # -------- Level 1 --------
 # Every open seat, as a list of (row, seat).
 def open_seats(chart):
@@ -112,12 +110,6 @@ def run_night(chart, events):
             waitlist = remaining
     
     return finalChart, seated, waitlist
-
-
-
-
-
-
 
 # -------- Level 5 --------
 # One spot per show for a group that stays all night, with the fewest moves.
